@@ -42,7 +42,7 @@ function displayTitle(level, lang, key, [first, second]) {
     <span class="display-text">${first}<br><em>${second}</em></span>
   </h${level}>`;
 }
-const screenImage = (id) => `/media/ar-${id}.webp`;
+const screenImage = (id) => `/media/campus-${id}.webp`;
 const device = (id, alt = '', lazy = false) => `<div class="device device-${id}"><img src="${screenImage(id)}" width="620" height="1342" alt="${alt}"${lazy ? ' loading="lazy" decoding="async"' : ''}></div>`;
 const brand = (t) => `<a class="brand" href="${t.path}" aria-label="${t.home}"><img width="36" height="36" src="/media/cove-icon.png" alt=""><span dir="ltr">cove<span>.</span></span></a>`;
 
