@@ -33,6 +33,16 @@ tabs.forEach((tab, index) => {
   });
 });
 
+const status = gallery.querySelector('[role="status"]');
+const step = (offset) => {
+  const current = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
+  const index = (current + offset + tabs.length) % tabs.length;
+  select(index);
+  status.textContent = tabs[index].textContent;
+};
+gallery.querySelector('[data-previous]').addEventListener('click', () => step(-1));
+gallery.querySelector('[data-next]').addEventListener('click', () => step(1));
+
 document.querySelectorAll('.display-title img').forEach((image) => {
   const showText = () => image.parentElement.classList.add('use-text');
   image.addEventListener('error', showText);

@@ -10,7 +10,7 @@ Cloudflare Pages runs `node build.mjs` and publishes `dist/`.
 
 ## Android archive
 
-The manual Android workflow builds the pinned original Cove commit using Flutter 3.32.1. The Android archive and its SHA-256 checksum are available in [GitHub Releases](https://github.com/Lord-Labs/cove-website/releases). The original app's signing and Firebase configuration come from its source checkout. App screens were rendered from the original Flutter widgets using synthetic campus and course data.
+The manual Android workflow builds the pinned original Cove commit using Flutter 3.32.1. The Android archive and its SHA-256 checksum are available in [GitHub Releases](https://github.com/Lord-Labs/cove-website/releases). The original app's signing and Firebase configuration come from its source checkout. The gallery uses Arabic captures rendered from the original Flutter widgets with translated display text and synthetic campus and course data.
 
 ## Art and typography
 
