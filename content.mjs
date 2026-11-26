@@ -1,6 +1,6 @@
 export const pages = {
   en: {
-    path: '/', dir: 'ltr', locale: 'en_US', other: '/ar/', language: 'العربية',
+    path: '/en/', dir: 'ltr', locale: 'en_US', language: 'العربية',
     title: 'Cove — A private social network for university students',
     description: 'Cove is a closed social network designed around university email. Explore the campus feed, voice posts, class groups, student clubs, practice exams, and the Android archive.',
     skip: 'Skip to content', home: 'Cove home', navigation: 'Main navigation',
@@ -55,7 +55,7 @@ export const pages = {
     release: 'Release details', footer: 'A student project archived by LORD Labs.', github: 'Website source',
   },
   ar: {
-    path: '/ar/', dir: 'rtl', locale: 'ar_EG', other: '/', language: 'English',
+    path: '/', dir: 'rtl', locale: 'ar_EG', language: 'English',
     title: 'Cove — شبكة تواصل خاصة بطلبة الجامعة',
     description: 'Cove شبكة تواصل مغلقة لطلبة الجامعة، مبنية على فكرة الدخول بالإيميل الجامعي. استكشف المنشورات الصوتية وجروب الدفعة وأدوات الدراسة، وحمّل نسخة أندرويد الأرشيفية.',
     skip: 'انتقل إلى المحتوى', home: 'الصفحة الرئيسية لـ Cove', navigation: 'التنقل الرئيسي',

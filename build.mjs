@@ -59,9 +59,9 @@ function render(lang, t) {
   <title>${t.title}</title>
   <meta name="description" content="${t.description}">
   <link rel="canonical" href="${origin}${t.path}">
-  <link rel="alternate" hreflang="en" href="${origin}/">
-  <link rel="alternate" hreflang="ar" href="${origin}/ar/">
-  <link rel="alternate" hreflang="x-default" href="${origin}/">
+  <link rel="alternate" hreflang="en" href="${origin}${pages.en.path}">
+  <link rel="alternate" hreflang="ar" href="${origin}${pages.ar.path}">
+  <link rel="alternate" hreflang="x-default" href="${origin}${pages.ar.path}">
   <meta property="og:title" content="${t.title}">
   <meta property="og:description" content="${t.description}">
   <meta property="og:type" content="website">
@@ -80,7 +80,7 @@ function render(lang, t) {
     ${brand(t)}
     <nav aria-label="${t.navigation}">${t.nav.map((label, i) => `<a href="#${sections[i]}">${label}</a>`).join('')}</nav>
     <div class="header-actions">
-      <a class="language" href="${t.other}" lang="${otherLang}" hreflang="${otherLang}">${t.language}</a>
+      <a class="language" href="${pages[otherLang].path}" lang="${otherLang}" hreflang="${otherLang}">${t.language}</a>
       <a class="button header-button" href="#download">${t.get} ${icon('arrow')}</a>
     </div>
   </header>
@@ -181,7 +181,7 @@ function render(lang, t) {
 </html>`;
 }
 
-await mkdir('dist/ar', { recursive: true });
+await mkdir('dist/en', { recursive: true });
 await cp('public', 'dist', { recursive: true });
 await Promise.all([
   ...[styles, gallery].map(({ filename, data }) => writeFile('dist/' + filename, data)),

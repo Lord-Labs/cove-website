@@ -4,7 +4,7 @@ Landing page for [Cove](https://github.com/Lord-shaban/cove-app), a student-buil
 
 ## Develop
 
-Run `node build.mjs` from the repository root with Node 20 or newer. Serve `dist/` locally with any static file server. English is available at `/` and Arabic at `/ar/`.
+Run `node build.mjs` from the repository root with Node 20 or newer. Serve `dist/` locally with any static file server. Arabic is the default at `/` and English is available at `/en/`. Legacy `/ar/` links redirect to the root on Cloudflare Pages.
 
 Cloudflare Pages runs `node build.mjs` and publishes `dist/`.
 
