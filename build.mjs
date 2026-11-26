@@ -1,5 +1,17 @@
+import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { pages } from './content.mjs';
+
+async function versionedAsset(name, extension) {
+  const data = await readFile('public/' + name + '.' + extension);
+  const version = createHash('sha256').update(data).digest('hex').slice(0, 12);
+  return { filename: name + '.' + version + '.' + extension, data };
+}
+
+const [styles, gallery] = await Promise.all([
+  versionedAsset('styles', 'css'),
+  versionedAsset('gallery', 'js'),
+]);
 
 const headingMetrics = JSON.parse(await readFile('heading-metrics.json', 'utf8'));
 const demoScreens = new Set(['feed', 'feed-detail', 'batch', 'moments', 'network', 'gpa']);
@@ -55,8 +67,8 @@ function render(lang, t) {
   <meta property="og:image" content="${origin}/media/orbit.webp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/media/cove-icon.png" type="image/png">
-  <link rel="stylesheet" href="/styles.css">
-  <script defer src="/gallery.js"></script>
+  <link rel="stylesheet" href="/${styles.filename}">
+  <script defer src="/${gallery.filename}"></script>
   <noscript><style>.screen-panel[hidden]{display:block!important}.gallery-controls{display:none!important}</style></noscript>
 </head>
 <body>
@@ -159,7 +171,10 @@ function render(lang, t) {
 
 await mkdir('dist/ar', { recursive: true });
 await cp('public', 'dist', { recursive: true });
-await Promise.all(Object.entries(pages).map(([lang, copy]) =>
-  writeFile('dist' + copy.path + 'index.html', render(lang, copy))
-));
+await Promise.all([
+  ...[styles, gallery].map(({ filename, data }) => writeFile('dist/' + filename, data)),
+  ...Object.entries(pages).map(([lang, copy]) =>
+    writeFile('dist' + copy.path + 'index.html', render(lang, copy))
+  ),
+]);
 console.log('Built English and Arabic landing pages in dist/');
