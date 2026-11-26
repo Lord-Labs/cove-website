@@ -1,11 +1,8 @@
 const gallery = document.querySelector('[data-gallery]');
 const controls = gallery.querySelector('[data-controls]');
-const tabs = Array.from(controls.querySelectorAll('button'));
+const tabs = Array.from(controls.querySelectorAll('[role="tab"]'));
 const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
-
-controls.setAttribute('role', 'tablist');
-controls.setAttribute('aria-label', gallery.dataset.label);
-controls.setAttribute('aria-orientation', 'vertical');
+const rtl = getComputedStyle(controls).direction === 'rtl';
 
 function select(index, moveFocus = false) {
   tabs.forEach((tab, position) => {
@@ -14,20 +11,19 @@ function select(index, moveFocus = false) {
     tab.tabIndex = active ? 0 : -1;
     panels[position].hidden = !active;
   });
-  if (moveFocus) tabs[index].focus();
+  if (moveFocus) tabs[index].focus({ preventScroll: true });
+  const item = tabs[index].getBoundingClientRect();
+  const strip = controls.getBoundingClientRect();
+  controls.scrollLeft += Math.min(0, item.left - strip.left) + Math.max(0, item.right - strip.right);
 }
 
 tabs.forEach((tab, index) => {
-  const panel = panels[index];
-  tab.setAttribute('role', 'tab');
-  panel.setAttribute('role', 'tabpanel');
-  panel.setAttribute('aria-labelledby', tab.id);
-  panel.tabIndex = 0;
   tab.addEventListener('click', () => select(index));
   tab.addEventListener('keydown', (event) => {
+    const advance = rtl ? -1 : 1;
     const destinations = {
-      ArrowDown: (index + 1) % tabs.length,
-      ArrowUp: (index + tabs.length - 1) % tabs.length,
+      ArrowRight: (index + advance + tabs.length) % tabs.length,
+      ArrowLeft: (index - advance + tabs.length) % tabs.length,
       Home: 0,
       End: tabs.length - 1,
     };
@@ -37,5 +33,8 @@ tabs.forEach((tab, index) => {
   });
 });
 
-select(0);
-controls.hidden = false;
+document.querySelectorAll('.display-title img').forEach((image) => {
+  const showText = () => image.parentElement.classList.add('use-text');
+  image.addEventListener('error', showText);
+  if (image.complete && !image.naturalWidth) showText();
+});

@@ -1,5 +1,8 @@
-import { cp, mkdir, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { pages } from './content.mjs';
+
+const headingMetrics = JSON.parse(await readFile('heading-metrics.json', 'utf8'));
+const demoScreens = new Set(['feed', 'feed-detail', 'batch', 'moments', 'network', 'gpa']);
 
 const origin = 'https://cove.lordlabs.tech';
 const repository = 'https://github.com/Lord-Labs/cove-website';
@@ -17,19 +20,27 @@ const icons = {
 };
 const icon = (name) => `<svg aria-hidden="true" class="icon icon-${name}" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
 const eyebrow = (text) => `<p class="eyebrow"><span aria-hidden="true"></span>${text}</p>`;
-const title = ([first, second]) => `${first}<br><em>${second}</em>`;
+function displayTitle(level, lang, key, [first, second]) {
+  const asset = lang + '-' + key;
+  const [width, height] = headingMetrics[asset];
+  return `<h${level} id="${key}-title" class="display-title display-${key}">
+    <img src="/media/heading/${asset}.webp" width="${width}" height="${height}" aria-hidden="true" alt="${first} ${second}" decoding="async"${key === 'hero' ? '' : ' loading="lazy"'}>
+    <span class="display-text">${first}<br><em>${second}</em></span>
+  </h${level}>`;
+}
 const device = (id, alt = '', lazy = false) => `<div class="device device-${id}"><img src="/media/${id}.webp" width="620" height="1342" alt="${alt}"${lazy ? ' loading="lazy" decoding="async"' : ''}></div>`;
 const brand = (t) => `<a class="brand" href="${t.path}" aria-label="${t.home}"><img width="36" height="36" src="/media/cove-icon.png" alt=""><span dir="ltr">cove<span>.</span></span></a>`;
 
 function render(lang, t) {
   const sections = ['community', 'inside', 'story'];
   const otherLang = lang === 'ar' ? 'en' : 'ar';
+  const heading = (level, key) => displayTitle(level, lang, key, t[key]);
   return `<!doctype html>
 <html lang="${lang}" dir="${t.dir}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#14281e">
+  <meta name="theme-color" content="#081317">
   <title>${t.title}</title>
   <meta name="description" content="${t.description}">
   <link rel="canonical" href="${origin}${t.path}">
@@ -41,11 +52,12 @@ function render(lang, t) {
   <meta property="og:type" content="website">
   <meta property="og:locale" content="${t.locale}">
   <meta property="og:url" content="${origin}${t.path}">
-  <meta property="og:image" content="${origin}/media/campus.webp">
+  <meta property="og:image" content="${origin}/media/orbit.webp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/media/cove-icon.png" type="image/png">
   <link rel="stylesheet" href="/styles.css">
   <script defer src="/gallery.js"></script>
+  <noscript><style>.screen-panel[hidden]{display:block!important}.gallery-controls{display:none!important}</style></noscript>
 </head>
 <body>
   <a class="skip" href="#main">${t.skip}</a>
@@ -61,26 +73,26 @@ function render(lang, t) {
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
       <picture class="hero-landscape">
-        <source media="(max-width: 620px)" srcset="/media/campus-mobile.webp">
-        <img src="/media/campus.webp" alt="" width="1859" height="846" fetchpriority="high">
+        <source media="(max-width: 620px)" srcset="/media/orbit-mobile.webp">
+        <img src="/media/orbit.webp" alt="" width="1860" height="846" fetchpriority="high">
       </picture>
       <div class="hero-copy wrap">
         ${eyebrow(t.heroLabel)}
-        <h1 id="hero-title">${title(t.hero)}</h1>
+        ${heading(1, 'hero')}
         <p class="hero-description">${t.heroBody}</p>
         <div class="actions">
           <a class="button button-lime" href="#download">${icon('download')} ${t.android}</a>
           <a class="button button-outline" href="#inside">${t.explore} ${icon('arrow')}</a>
         </div>
       </div>
-      <div class="hero-devices" dir="ltr" aria-hidden="true">${device('toolkit')}${device('welcome')}${device('gpa')}</div>
+      <div class="hero-devices" dir="ltr" aria-hidden="true">${device('batch')}${device('feed')}${device('moments')}</div>
       <p class="hero-note">${t.heroNote}</p>
     </section>
 
     <section id="community" class="community section-pad" aria-labelledby="community-title">
       <div class="wrap">
         <div class="community-intro">
-          <div>${eyebrow(t.communityLabel)}<h2 id="community-title">${title(t.community)}</h2></div>
+          ${eyebrow(t.communityLabel)}${heading(2, 'community')}
           <p>${t.communityBody}</p>
         </div>
         <div class="features">
@@ -92,19 +104,26 @@ function render(lang, t) {
     </section>
 
     <section id="inside" class="inside wrap" aria-labelledby="inside-title">
-      <div class="gallery" data-gallery data-label="${t.tabs}">
-        <div class="gallery-copy">
-          ${eyebrow(t.insideLabel)}
-          <h2 id="inside-title">${title(t.inside)}</h2>
-          <p>${t.insideBody}</p>
-          <div class="gallery-controls" data-controls hidden>
-            ${t.screens.map(([id, label]) => `<button type="button" id="tab-${id}" aria-controls="screen-${id}">${label} ${icon('arrow')}</button>`).join('')}
-          </div>
+      <header class="inside-intro">
+        ${eyebrow(t.insideLabel)}
+        ${heading(2, 'inside')}
+        <p>${t.insideBody}</p>
+      </header>
+      <div class="gallery" data-gallery>
+        <div class="gallery-controls" data-controls role="tablist" aria-label="${t.tabs}">
+          ${t.screens.map(([id, label], index) => `<button type="button" id="tab-${id}" role="tab" aria-controls="screen-${id}" aria-selected="${index === 0}" tabindex="${index === 0 ? 0 : -1}">${label}</button>`).join('')}
         </div>
         <div class="gallery-panels">
-          ${t.screens.map(([id, , heading, body, alt]) => `<figure class="screen-panel" id="screen-${id}">
-            <div class="screen-stage"><div class="stage-ring" aria-hidden="true"></div>${device(id, alt, true)}</div>
-            <figcaption><strong>${heading}</strong><span>${body}</span></figcaption>
+          ${t.screens.map(([id, , screenTitle, body, alt], index) => `<figure class="screen-panel" id="screen-${id}" role="tabpanel" aria-labelledby="tab-${id}"${index === 0 ? '' : ' hidden'}>
+            <div class="screen-stage" dir="ltr">
+              <div class="stage-orbits" aria-hidden="true"></div>
+              ${device(id, alt, true)}
+            </div>
+            <figcaption>
+              ${demoScreens.has(id) ? `<p class="demo-label">${t.demo}</p>` : ''}
+              <strong>${screenTitle}</strong><p>${body}</p>
+              <a class="text-link" href="/media/${id}.webp" target="_blank" rel="noopener">${t.fullshot} ${icon('arrow')}</a>
+            </figcaption>
           </figure>`).join('')}
         </div>
       </div>
@@ -112,17 +131,17 @@ function render(lang, t) {
 
     <section id="story" class="story section-pad" aria-labelledby="story-title">
       <div class="wrap story-grid">
-        <div>${eyebrow(t.storyLabel)}<h2 id="story-title">${title(t.story)}</h2></div>
+        <div>${eyebrow(t.storyLabel)}${heading(2, 'story')}</div>
         <div><p>${t.storyBody}</p><a class="text-link" href="${source}">${t.source} ${icon('arrow')}</a></div>
       </div>
     </section>
 
     <section id="download" class="download-shell" aria-labelledby="download-title">
-      <img class="download-landscape" src="/media/campus.webp" alt="" width="1859" height="846" loading="lazy" decoding="async">
+      <img class="download-landscape" src="/media/afterglow.webp" alt="" width="1600" height="800" loading="lazy" decoding="async">
       <div class="download-copy wrap">
         <img class="download-icon" src="/media/cove-icon.png" alt="" width="72" height="72" loading="lazy">
         ${eyebrow(t.downloadLabel)}
-        <h2 id="download-title">${title(t.download)}</h2>
+        ${heading(2, 'download')}
         <p>${t.downloadBody}</p>
         <a class="button button-lime" href="${apk}">${icon('download')} ${t.android}</a>
         <p class="download-note">${t.downloadNote} <span aria-hidden="true">·</span> <a href="${release}">${t.release}</a></p>
