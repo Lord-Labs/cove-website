@@ -1,0 +1,42 @@
+name: Build the archived Cove APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Lord-shaban/cove-app
+          ref: 4beb4a00802b24f53f02d4ef752bee2cf8408f72
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.32.1'
+      - name: Install Android native toolchain
+        run: sdkmanager "ndk;27.0.12077973" "platforms;android-35"
+      - name: Build APK
+        run: |
+          flutter pub get
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk Cove.apk
+          sha256sum Cove.apk > Cove.apk.sha256
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose Cove.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cove-android
+          path: |
+            Cove.apk
+            Cove.apk.sha256
+          if-no-files-found: error
