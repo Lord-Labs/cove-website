@@ -470,7 +470,6 @@ section[id] { scroll-margin-top: 1rem; }
 .download-copy h2 + p { margin-block: 1.1rem 1.55rem; max-width: 34rem; color: #eef5ec; }
 .download-note { margin-top: 0.92rem; font-size: 0.83rem; }
 .download-note a { text-underline-offset: 0.22em; }
-.service-note { margin-top: 0.48rem; color: #d0e0d3; font-size: 0.8rem; }
 
 .footer, .footer > div { display: flex; align-items: center; gap: 0.85rem; }
 .footer { justify-content: space-between; flex-wrap: wrap; padding-block: 1.35rem; color: var(--muted); font-size: 0.85rem; }

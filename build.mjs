@@ -170,7 +170,6 @@ function render(lang, t) {
         <p>${t.downloadBody}</p>
         <a class="button button-lime" href="${apk}">${icon('download')} ${t.android}</a>
         <p class="download-note">${t.downloadNote} <span aria-hidden="true">·</span> <a href="${release}">${t.release}</a></p>
-        <p class="service-note">${t.serviceNote}</p>
       </div>
     </section>
   </main>

@@ -52,7 +52,6 @@ export const pages = {
     download: ['Take Cove', 'with you.'],
     downloadBody: 'Install the archived Android build to revisit Cove as it was built in 2025.',
     downloadNote: 'APK · Android 7.0+ · Archived build',
-    serviceNote: 'Email verification and community features depend on the original Firebase services. University-domain enforcement has not been verified for this archived build.',
     release: 'Release details', footer: 'A student project archived by LORD Labs.', github: 'Website source',
   },
   ar: {
@@ -108,7 +107,6 @@ export const pages = {
     download: ['خد Cove', 'معاك.'],
     downloadBody: 'حمّل النسخة الأرشيفية لأندرويد لو حابب تستكشف Cove بالشكل اللي اتبنى بيه في ٢٠٢٥.',
     downloadNote: 'ملف APK · أندرويد 7.0 فأحدث · نسخة أرشيفية',
-    serviceNote: 'التحقق من البريد وميزات المجتمع بيعتمدوا على Firebase الأصلي. حصر الدخول في نطاق إيميل الجامعة غير مؤكّد في النسخة الأرشيفية.',
     release: 'تفاصيل الإصدار', footer: 'مشروع طلابي من أرشيف LORD Labs.', github: 'كود الموقع',
   },
 };
