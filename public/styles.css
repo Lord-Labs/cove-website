@@ -123,6 +123,8 @@ section[id] { scroll-margin-top: 1rem; }
 :dir(rtl) .icon-arrow { transform: scaleX(-1); }
 .header-button { background: var(--white); color: var(--forest); min-height: 2.75rem; padding: 0.55rem 0.95rem; }
 .header-button:hover, .button-lime:hover { background: #f0fad3; }
+.header-button:focus-visible, .button-lime:focus-visible { outline-color: var(--white); }
+.skip:focus-visible { outline-color: var(--white); }
 .button-lime { background: var(--lime); color: #1a2c18; }
 .button-outline { border-color: #fff8; background: #20372e60; color: var(--white); }
 .button-outline:hover { background: #20372edc; border-color: #fffc; }
